@@ -256,13 +256,16 @@
 
   /* 載入畫面：等角色圖載好；最久等 6 秒就先進站 */
   $('#site').inert = true;
-  const imgs = ['images/logo.png', ...Object.values(C).flatMap((c) => [c.img, ...c.stand])];
+  const imgs = ['images/logo.png', ...Object.values(C).map((c) => c.img)];
+  /* 開場的表情圖要先解碼好，iPhone 第一次切換表情時才不會閃一下 */
+  const poses = [...document.querySelectorAll('#cast img')];
   let loaded = 0, shown = 0;
   imgs.forEach((src) => { const im = new Image(); im.onload = im.onerror = () => { loaded += 1; }; im.src = src; });
+  poses.forEach((im) => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { loaded += 1; }); });
   const t0 = performance.now(), least = still ? 0 : seen() ? 700 : 1800;
   const load = setInterval(() => {
     const t = performance.now() - t0;
-    const real = t > 6000 ? 1 : loaded / imgs.length;
+    const real = t > 6000 ? 1 : loaded / (imgs.length + poses.length);
     shown = Math.max(shown, Math.min(real, least ? t / least : 1));
     const pct = Math.round(shown * 100);
     $('#loadLogo').style.clipPath = pct >= 100 ? 'inset(-10px)' : `inset(-10px ${100 - pct}% -10px -10px)`;
