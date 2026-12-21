@@ -131,48 +131,72 @@
     voice = voices[l.voice];
     voice.play().catch(() => { /* 瀏覽器擋住聲音時，照常顯示文字 */ });
   };
-  /* 背景音樂：按 START 開始循環，離開開場時淡出；和音效共用同一個開關 */
-  const bgm = O.bgm ? new Audio(O.bgm) : null;
-  let fading = 0, stopper = 0, playing = false, out = false, ctx = null, gain = null;
-  /* iPhone 不能直接調整音樂音量，所以接上 Web Audio 的音量控制來做淡出（按 START 時才建立） */
-  const route = () => {
-    if (ctx || !bgm) return;
+  /* 背景音樂：按 START 開始循環，離開開場時淡出；和音效共用同一個開關
+     iPhone 不能用程式調整 <audio> 的音量，所以先把音樂整首下載解碼，用 Web Audio 播放與淡出；
+     不支援時（或直接開本機檔案時）才退回一般的 <audio> */
+  const BG = (() => {
+    const none = { on() {}, off() {}, silence() {}, wants: () => false };
+    if (!O.bgm) return none;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    /* iPhone 靜音模式下 Web Audio 預設不出聲：設成播放模式，跟原本的音樂一樣照常播放 */
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 舊版不支援 */ }
-    try { ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(bgm).connect(gain).connect(ctx.destination); } catch { ctx = null; gain = null; }
-  };
-  const level = (v, sec = 0) => {
-    if (gain) { const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(v, t + sec); } else bgm.volume = v;
-  };
-  /* 音樂還在載入時就離開開場，iPhone 可能等載入完才開始播：開始播時再檢查一次 */
-  const start = () => { route(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); out = false; level(1); bgm.muted = false; bgm.play().then(() => { if (!playing || !sound) halt(); }).catch(() => {}); };
-  /* iPhone 有時 pause 之後仍會繼續出聲：先靜音再暫停，之後若又開始播放就立刻再停 */
-  const halt = () => { out = false; bgm.muted = true; bgm.pause(); };
-  const stop = () => { clearInterval(fading); clearTimeout(stopper); if (playing) return; halt(); level(1); };
-  if (bgm) {
-    bgm.loop = true; bgm.preload = 'auto';
-    ['play', 'playing', 'timeupdate'].forEach((ev) => bgm.addEventListener(ev, () => { if ((!playing || !sound) && !out && !bgm.paused) halt(); }));
-  }
-  const music = (on) => {
-    if (!bgm) return;
-    playing = on; clearInterval(fading); clearTimeout(stopper);
-    if (on) { if (sound && !document.hidden) start(); return; }
-    if (bgm.paused) return stop();
-    /* 0.7 秒淡出後停止 */
-    out = true;
-    if (gain) { level(0, .7); stopper = setTimeout(stop, 750); return; }
-    stopper = setTimeout(stop, 800);
-    fading = setInterval(() => { const v = bgm.volume - .1; if (v > .05) bgm.volume = v; else stop(); }, 60);
-  };
-  document.addEventListener('visibilitychange', () => { if (bgm && playing) document.hidden ? bgm.pause() : sound && start(); });
+    let ctx = null, gain = null, bytes = null, buf = null, src = null, el = null, want = false, timer = 0, fader = 0;
+    if (AC && location.protocol !== 'file:') fetch(O.bgm).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { bytes = b; }).catch(() => {});
+    const ensure = () => {
+      if (ctx || !AC || !bytes) return;
+      /* iPhone 靜音模式下 Web Audio 預設不出聲：設成播放模式（較新的 iOS 才支援） */
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 舊版不支援 */ }
+      try { ctx = new AC(); gain = ctx.createGain(); gain.connect(ctx.destination); } catch { ctx = null; gain = null; }
+    };
+    const decode = () => (buf ? Promise.resolve(buf)
+      : new Promise((ok, no) => { const r = ctx.decodeAudioData(bytes.slice(0), ok, no); if (r && r.catch) r.catch(no); }).then((b) => { buf = b; return b; }));
+    const ramp = (v, sec) => { const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(v, t + sec); };
+    const drop = () => { if (src) { try { src.stop(); } catch { /* 已停 */ } src.disconnect(); src = null; } };
+    const elStop = () => { clearInterval(fader); if (el) { el.muted = true; el.pause(); el.volume = 1; } };
+    const elPlay = (fresh) => {
+      if (!el) { el = new Audio(O.bgm); el.loop = true; el.preload = 'auto'; }
+      clearInterval(fader); el.volume = 1; el.muted = false;
+      if (fresh) { try { el.currentTime = 0; } catch { /* 還沒載入 */ } }
+      el.play().then(() => { if (!want || !sound) elStop(); }).catch(() => {});
+    };
+    const play = (fresh) => {
+      clearTimeout(timer);
+      if (!sound || document.hidden) return;
+      ensure();
+      if (!ctx) return elPlay(fresh);
+      ctx.resume().catch(() => {});
+      if (src && !fresh) { ramp(1, .05); return; }
+      decode().then(() => {
+        if (!want || !sound) return;
+        drop(); src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain);
+        gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(1, ctx.currentTime); src.start();
+      }).catch(() => { ctx = null; elPlay(fresh); });
+    };
+    const quiet = (sec) => {
+      clearTimeout(timer);
+      if (src && ctx) { ramp(0, sec); timer = setTimeout(() => { if (!want || !sound) drop(); }, sec * 1000 + 60); }
+      if (el && !el.paused) {
+        clearInterval(fader); const step = sec > .1 ? .1 : 1;
+        fader = setInterval(() => { const v = el.volume - step; if (v > .05) { el.volume = v; if (el.volume > .99) elStop(); } else elStop(); }, 70);
+        setTimeout(elStop, sec * 1000 + 100);
+      }
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (!want) return;
+      if (document.hidden) { if (ctx) ctx.suspend().catch(() => {}); if (el) el.pause(); } else if (sound) { if (ctx) ctx.resume().catch(() => {}); else if (el) el.play().catch(() => {}); }
+    });
+    return {
+      on: () => { want = true; play(true); },            /* 開場開始：從頭播放 */
+      off: () => { want = false; quiet(.8); },          /* 離開開場：0.8 秒淡出 */
+      silence: () => quiet(.05),                        /* 關掉聲音 */
+      resume: () => { if (want) play(false); },         /* 打開聲音 */
+      wants: () => want,
+    };
+  })();
   const paintSound = () => { $('#sound').setAttribute('aria-pressed', sound); $('#sound').setAttribute('aria-label', sound ? '音效開啟中，按一下關閉' : '音效已關閉，按一下開啟'); $('#sound i').textContent = sound ? '開' : '關'; };
   paintSound();
   $('#sound').addEventListener('click', () => {
     sound = !sound; paintSound();
     try { localStorage.setItem(SOUND, sound ? 'on' : 'off'); } catch { /* 這次有效就好 */ }
-    if (!sound) { hush(); if (bgm) halt(); } else if (!$('#talk').hidden) { if (playing) music(true); speak(current()); }
+    if (!sound) { hush(); BG.silence(); } else if (!$('#talk').hidden) { BG.resume(); speak(current()); }
   });
 
   const current = () => ending || O.lines[i];
@@ -216,7 +240,7 @@
   };
   const finish = () => {
     if (closing) return;
-    clearInterval(timer); typing = false; hush(); music(false);
+    clearInterval(timer); typing = false; hush(); BG.off();
     try { localStorage.setItem(KEY, '1'); } catch { /* 無痕模式等情況：下次會再播一次 */ }
     $('#site').inert = false;
     $('#opening').classList.add('out');
@@ -224,7 +248,7 @@
   };
   const play = () => {
     clearTimeout(closing); closing = 0;
-    i = 0; ending = null; menu(false); if (bgm) { try { bgm.currentTime = 0; } catch { /* 還沒載入 */ } } music(true);
+    i = 0; ending = null; menu(false); BG.on();
     root.classList.add('is-opening');
     $('#opening').classList.remove('out');
     $('#site').inert = true;

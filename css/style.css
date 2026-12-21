@@ -80,6 +80,8 @@ h1:focus{outline:0}
 .actor.solo.smile .pose{animation:hop2 .3s ease-out}
 .actor.talking .pose img{animation:chat .28s steps(2) infinite}
 .pose{position:absolute;inset:0;transform-origin:50% 100%}
+/* 角色圖層一直保留：iPhone 在動畫開始/結束時會重畫圖層，換表情時角色會消失一下 */
+.actor:not(.off) .pose,.actor:not(.off) .pose img{will-change:transform}
 @keyframes hop{0%{transform:scale(1.06,.9)}35%{transform:translateY(-9%) scale(.97,1.04)}70%{transform:scale(1.05,.94)}100%{transform:none}}
 @keyframes hop2{40%{transform:translateY(-3.5%)}75%{transform:scale(1.02,.98)}}
 @keyframes chat{50%{transform:translateY(-.9%)}}
