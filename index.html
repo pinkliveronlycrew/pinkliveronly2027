@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>粉肝校慶萬遊會 Pinkliver High ONEYO Fair</title>
+<meta name="claude:search" content="粉肝校慶萬遊會的活動官網，高中校慶主題的同人活動網站。進站有載入畫面與角色對話的開場，接著可以看活動資訊、社團名單、特別活動、大會商品與常見問題，並有社團報名與購票按鈕。水藍、粉紅與深藍配色，像復古電腦視窗的可愛風格。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="厭世醫師阿萬與動物朋友們非官方ONLY。2027年6月26日（六）10:30～15:00，三重綜合體育館。">
+<meta name="theme-color" content="#3C4278">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="粉肝校慶萬遊會 Pinkliver High ONEYO Fair">
+<meta property="og:description" content="厭世醫師阿萬與動物朋友們非官方ONLY。2027.06.26（六）三重綜合體育館">
+<link rel="canonical" href="https://pinkliveronly2027.cc/">
+<meta property="og:url" content="https://pinkliveronly2027.cc/">
+<meta property="og:image" content="https://pinkliveronly2027.cc/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@700;800;900&family=Noto+Sans+TC:wght@400;500;700&family=Pixelify+Sans:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js','is-opening')</script>
+</head>
+<body>
+
+<!-- ========== 開場（載入畫面＋角色對話） ========== -->
+<div id="opening" class="opening" role="dialog" aria-modal="true" aria-label="校慶開場">
+  <div id="loading" class="loading">
+    <img class="deco burst l1" src="images/deco/burst.svg" alt=""><img class="deco burst l2" src="images/deco/burst.svg" alt="">
+    <img class="deco l3" src="images/deco/star.svg" alt=""><img class="deco l4" src="images/deco/star.svg" alt=""><img class="deco l5" src="images/deco/star.svg" alt="">
+    <div class="load-logo"><img class="pale" src="images/logo.png" alt="粉肝校慶萬遊會"><img id="loadLogo" src="images/logo.png" alt=""></div>
+    <div class="load-bar"><div id="loadBar"></div></div>
+    <p class="load-text" id="loadText">校慶準備中 <span class="px" id="loadPct">0%</span></p>
+    <button type="button" id="start" class="start" hidden><b class="px">PRESS START</b><span>點一下，進入校園</span></button>
+  </div>
+  <div class="tools"><button type="button" id="sound" class="skip sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9H7L13 4V20L7 15H3Z"/><path class="on" d="M16.500 8.500Q19 12 16.500 15.500M19 5.500Q23.500 12 19 18.500"/><path class="off" d="M16.500 9L22 15M22 9L16.500 15"/></svg><span>音效 <i>開</i></span></button><button type="button" id="skip" class="skip" hidden>略過</button></div>
+  <div id="talk" class="talk" hidden>
+    <div class="school"></div><div class="confetti" data-n="30" aria-hidden="true"></div><div class="bunting"></div>
+    <div class="stage">
+      <div id="cast"></div>
+      <div id="choice" class="win choice" hidden>
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="choice-in"><p class="px">WILL YOU ATTEND?</p>
+          <div><button type="button" id="yes"><b class="px">YES</b><span></span></button><button type="button" id="maybe"><b class="px">MAYBE</b><span></span></button></div></div>
+      </div>
+      <button type="button" id="next" class="box"><span id="line" aria-live="polite"></span><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 1H25L13 17Z"/></svg></button>
+      <div id="who" class="who"></div>
+    </div>
+    <div class="confetti front" data-n="6" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- ========== 網站本體 ========== -->
+<div id="site" class="site">
+  <div class="bg" aria-hidden="true"><div class="school"></div><img class="deco burst s1" src="images/deco/burst.svg" alt=""><img class="deco burst s2" src="images/deco/burst.svg" alt=""><img class="deco s3" src="images/deco/star.svg" alt=""><img class="deco s4" src="images/deco/star.svg" alt=""><img class="deco s5" src="images/deco/star.svg" alt=""><div class="confetti" data-n="26"></div></div>
+
+  <!-- 電腦版在左右兩側；手機版收進 MENU -->
+  <div id="panel" class="panel">
+    <div class="side side-l">
+      <nav class="timetable" aria-label="網站選單">
+        <p>粉肝高中課表</p>
+        <a href="#info"><span>朝會</span>活動資訊</a>
+        <a href="#circles"><span>第一節</span>社團名單</a>
+        <a href="#events"><span>第二節</span>特別活動</a>
+        <a href="#goods"><span>第三節</span>大會商品</a>
+        <a href="#faq"><span>第四節</span>常見問題</a>
+      </nav>
+      <button type="button" class="replay" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12A8 8 0 1 0 7 5.800M4 2V8H10"/></svg>重看開場</button>
+    </div>
+    <div class="side side-r">
+      <div class="friends" id="friends" aria-hidden="true"></div>
+      <div class="win follow">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="follow-in"><h2>報名與購票</h2><div class="ctas" data-ctas></div><h2>追蹤校慶最新消息</h2><div class="sns" id="sns"></div></div>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="menu" class="menu" aria-controls="panel" aria-expanded="false" aria-label="開啟選單"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="o" d="M3 6H25M3 14H25M3 22H25"/><path class="x" d="M5 5L23 23M23 5L5 23"/></svg></button>
+
+  <main class="col">
+    <!-- 活動資訊（首頁） -->
+    <section class="page" id="p-info">
+      <div class="hero">
+        <div class="school"></div><img class="deco burst h1" src="images/deco/burst.svg" alt=""><div class="bunting"></div><img class="deco h2" src="images/deco/star.svg" alt=""><img class="deco h3" src="images/deco/star.svg" alt="">
+        <h1><img src="images/logo.png" width="1134" height="679" alt="粉肝校慶萬遊會 Pinkliver High ONEYO Fair"></h1>
+        <div class="hero-awan"><img src="images/characters/awan.png" alt="揮手打招呼的阿萬"></div>
+        <div class="hero-info"><p>2027.06.26（六）</p><p>10:30～15:00　三重綜合體育館</p><button type="button" class="more" id="more" aria-label="往下看活動資訊"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9L12 16L19 9"/></svg></button></div>
+        <p class="hero-sub">厭世醫師阿萬與動物朋友們非官方ONLY</p>
+      </div>
+      <div class="body blue">
+        <h2 class="title"><span>朝會</span>活動資訊</h2>
+        <div class="notice">
+          <h3>校慶通知單</h3>
+          <dl>
+            <div><dt>日期</dt><dd>2027年6月26日（六）</dd></div>
+            <div><dt>時間</dt><dd>10:30～15:00</dd></div>
+            <div><dt>地點</dt><dd>三重綜合體育館</dd></div>
+            <div><dt>主辦單位</dt><dd>粉肝連攤管理委員會</dd></div>
+            <div><dt>協辦單位</dt><dd><a href="https://boogooteam.com/zhTW" target="_blank" rel="noopener">布穀町BooGooTEAM</a></dd></div>
+          </dl>
+        </div>
+        <div class="ctas only-m" data-ctas></div>
+      </div>
+    </section>
+
+    <!-- 其他頁面：data-char 是頁首的角色代號，內容在 js/content.js 修改 -->
+    <section class="page" id="p-circles" hidden><header class="head" data-char="matsuko"><div class="bunting"></div><span>第一節</span><h1 tabindex="-1">社團名單</h1></header><div class="body" id="circles-list"></div></section>
+    <section class="page" id="p-events" hidden><header class="head" data-char="baozitou"><div class="bunting"></div><span>第二節</span><h1 tabindex="-1">特別活動</h1></header><div class="body blue" id="events-list"></div></section>
+    <section class="page" id="p-goods" hidden><header class="head" data-char="maoxiaqu"><div class="bunting"></div><span>第三節</span><h1 tabindex="-1">大會商品</h1></header><div class="body pink" id="goods-list"></div></section>
+    <section class="page" id="p-faq" hidden><header class="head" data-char="waha"><div class="bunting"></div><span>第四節</span><h1 tabindex="-1">常見問題</h1></header><div class="body" id="faq-list"></div></section>
+
+    <footer>主辦單位　<a href="https://x.com/Pinkliver_only" target="_blank" rel="noopener">粉肝連攤管理委員會</a><br>協辦單位　<a href="https://boogooteam.com/zhTW" target="_blank" rel="noopener">布穀町BooGooTEAM</a></footer>
+  </main>
+
+  <!-- 手機版：報名或購票開放時，固定在畫面底部 -->
+  <div id="dock" class="dock" hidden><div class="ctas" data-ctas></div></div>
+</div>
+
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
