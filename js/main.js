@@ -124,7 +124,7 @@
   try { sound = localStorage.getItem(SOUND) !== 'off'; } catch { /* 讀不到設定就預設開啟 */ }
   const voices = {};
   [...O.lines, O.yes, O.maybe].forEach((l) => { if (l.voice && !voices[l.voice]) { const a = new Audio(l.voice); a.preload = 'auto'; voices[l.voice] = a; } });
-  const hush = () => { if (voice) { voice.pause(); voice.currentTime = 0; voice = null; } };
+  const hush = () => { if (voice) { voice.pause(); try { voice.currentTime = 0; } catch { /* 還沒載入 */ } voice = null; } };
   const speak = (l) => {
     hush();
     if (!sound || !l.voice) return;
@@ -135,9 +135,14 @@
   const bgm = O.bgm ? new Audio(O.bgm) : null;
   let fading = 0, stopper = 0, playing = false;
   /* 音樂還在載入時就離開開場，iPhone 可能等載入完才開始播：開始播時再檢查一次 */
-  const start = () => bgm.play().then(() => { if (!playing || !sound) bgm.pause(); }).catch(() => {});
-  const stop = () => { clearInterval(fading); clearTimeout(stopper); if (playing) return; bgm.pause(); bgm.currentTime = 0; bgm.volume = 1; };
-  if (bgm) { bgm.loop = true; bgm.preload = 'auto'; }
+  const start = () => { bgm.muted = false; bgm.play().then(() => { if (!playing || !sound) halt(); }).catch(() => {}); };
+  /* iPhone 有時 pause 之後仍會繼續出聲：先靜音再暫停，之後若又開始播放就立刻再停 */
+  const halt = () => { bgm.muted = true; bgm.pause(); };
+  const stop = () => { clearInterval(fading); clearTimeout(stopper); if (playing) return; halt(); bgm.volume = 1; };
+  if (bgm) {
+    bgm.loop = true; bgm.preload = 'auto';
+    ['play', 'playing', 'timeupdate'].forEach((ev) => bgm.addEventListener(ev, () => { if ((!playing || !sound) && !bgm.paused) halt(); }));
+  }
   const music = (on) => {
     if (!bgm) return;
     playing = on; clearInterval(fading); clearTimeout(stopper);
@@ -156,7 +161,7 @@
   $('#sound').addEventListener('click', () => {
     sound = !sound; paintSound();
     try { localStorage.setItem(SOUND, sound ? 'on' : 'off'); } catch { /* 這次有效就好 */ }
-    if (!sound) { hush(); if (bgm) bgm.pause(); } else if (!$('#talk').hidden) { if (playing) music(true); speak(current()); }
+    if (!sound) { hush(); if (bgm) halt(); } else if (!$('#talk').hidden) { if (playing) music(true); speak(current()); }
   });
 
   const current = () => ending || O.lines[i];
@@ -208,7 +213,7 @@
   };
   const play = () => {
     clearTimeout(closing); closing = 0;
-    i = 0; ending = null; menu(false); if (bgm) bgm.currentTime = 0; music(true);
+    i = 0; ending = null; menu(false); if (bgm) { try { bgm.currentTime = 0; } catch { /* 還沒載入 */ } } music(true);
     root.classList.add('is-opening');
     $('#opening').classList.remove('out');
     $('#site').inert = true;

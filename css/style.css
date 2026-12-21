@@ -68,7 +68,8 @@ h1:focus{outline:0}
    --sx --sy --ss 是站到旁邊時的位置與縮放 */
 .actor{position:absolute;left:calc(var(--u)*515);top:calc(var(--u)*48);width:calc(var(--u)*410);aspect-ratio:684/900;transform-origin:0 0;transition:transform .5s cubic-bezier(.3,1.3,.5,1),filter .3s,opacity .3s}
 .actor img{position:absolute;inset:0;width:100%;height:100%}
-.actor .f2,.actor.smile .f1{visibility:hidden}.actor.smile .f2{visibility:visible}
+/* 表情切換用透明度，不用 visibility：iPhone 會把隱藏的圖丟掉再重畫，造成閃一下 */
+.actor .f2,.actor.smile .f1{opacity:0}.actor.smile .f2{opacity:1}
 .actor.off{transform:translateX(calc(var(--u)*-1000));visibility:hidden}
 .actor.off.right{transform:translateX(calc(var(--u)*1000))}
 .actor.solo{z-index:2}
