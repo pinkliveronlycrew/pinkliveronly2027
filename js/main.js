@@ -133,19 +133,24 @@
   };
   /* 背景音樂：按 START 開始循環，離開開場時淡出；和音效共用同一個開關 */
   const bgm = O.bgm ? new Audio(O.bgm) : null;
-  let fading = 0, playing = false;
+  let fading = 0, stopper = 0, playing = false;
+  /* 音樂還在載入時就離開開場，iPhone 可能等載入完才開始播：開始播時再檢查一次 */
+  const start = () => bgm.play().then(() => { if (!playing || !sound) bgm.pause(); }).catch(() => {});
+  const stop = () => { clearInterval(fading); clearTimeout(stopper); if (playing) return; bgm.pause(); bgm.currentTime = 0; bgm.volume = 1; };
   if (bgm) { bgm.loop = true; bgm.preload = 'auto'; }
   const music = (on) => {
     if (!bgm) return;
-    playing = on; clearInterval(fading);
-    if (on) { bgm.volume = 1; if (sound && !document.hidden) bgm.play().catch(() => {}); return; }
+    playing = on; clearInterval(fading); clearTimeout(stopper);
+    if (on) { bgm.volume = 1; if (sound && !document.hidden) start(); return; }
+    /* iPhone 不能用程式調音量，淡出不一定有效：最晚 0.8 秒一定停掉 */
+    clearTimeout(stopper); stopper = setTimeout(stop, 800);
     fading = setInterval(() => {
       const v = bgm.volume - .1;
       if (v > .05 && !bgm.paused && bgm.volume !== 0) { bgm.volume = v; if (bgm.volume < .99) return; }
-      clearInterval(fading); bgm.pause(); bgm.currentTime = 0; bgm.volume = 1;
+      stop();
     }, 60);
   };
-  document.addEventListener('visibilitychange', () => { if (bgm && playing) document.hidden ? bgm.pause() : sound && bgm.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (bgm && playing) document.hidden ? bgm.pause() : sound && start(); });
   const paintSound = () => { $('#sound').setAttribute('aria-pressed', sound); $('#sound').setAttribute('aria-label', sound ? '音效開啟中，按一下關閉' : '音效已關閉，按一下開啟'); $('#sound i').textContent = sound ? '開' : '關'; };
   paintSound();
   $('#sound').addEventListener('click', () => {
