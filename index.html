@@ -111,7 +111,7 @@
     </section>
 
     <!-- 其他頁面：data-char 是頁首的角色代號，內容在 js/content.js 修改 -->
-    <section class="page" id="p-rules" hidden><header class="head" data-char="matsuko"><div class="bunting"></div><span>第一節</span><h1 tabindex="-1">活動規範</h1></header><div class="body" id="rules-list"></div></section>
+    <section class="page" id="p-rules" hidden><header class="head" data-char="matsuko"><div class="bunting"></div><span>第一節</span><h1 tabindex="-1">活動規範</h1></header><div class="body" id="rules-list"><div class="tabs" role="tablist" aria-label="規範類別"><button type="button" role="tab" id="tab-circle" aria-controls="rules-circle" aria-selected="true">社團參加</button><button type="button" role="tab" id="tab-general" aria-controls="rules-general" aria-selected="false" tabindex="-1">一般參加</button><button type="button" role="tab" id="tab-cosplay" aria-controls="rules-cosplay" aria-selected="false" tabindex="-1">Cosplay參加</button></div><div class="rules" id="rules-circle" role="tabpanel" aria-labelledby="tab-circle"></div><div class="rules" id="rules-general" role="tabpanel" aria-labelledby="tab-general" hidden></div><div class="rules" id="rules-cosplay" role="tabpanel" aria-labelledby="tab-cosplay" hidden></div><p class="rules-credit" id="rules-credit"></p></div></section>
     <section class="page" id="p-circles" hidden><header class="head" data-char="baozitou"><div class="bunting"></div><span>第二節</span><h1 tabindex="-1">社團名單</h1></header><div class="body" id="circles-list"></div></section>
     <section class="page" id="p-events" hidden><header class="head" data-char="maoxiaqu"><div class="bunting"></div><span>第三節</span><h1 tabindex="-1">特別企劃</h1></header><div class="body blue" id="events-list"></div></section>
     <section class="page" id="p-goods" hidden><header class="head" data-char="waha"><div class="bunting"></div><span>第四節</span><h1 tabindex="-1">大會商品</h1></header><div class="body pink" id="goods-list"></div></section>
@@ -121,6 +121,7 @@
   </main>
 
   <!-- 手機版：報名或購票開放時，固定在畫面底部 -->
+  <button type="button" class="totop" id="totop" aria-label="回到頁面頂端" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
   <div id="dock" class="dock" hidden><div class="ctas" data-ctas></div></div>
 </div>
 

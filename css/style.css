@@ -239,11 +239,46 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 .faq summary{min-height:56px;padding:14px 16px;font-family:var(--round);font-weight:800;font-size:18px;line-height:1.5;cursor:pointer}
 .faq summary:focus-visible{outline-offset:-5px;border-radius:10px}
 .faq p{border-top:3px solid var(--navy);background:var(--mist);padding:14px 18px 18px}
+.faq .para{display:block}.faq .para+.para{margin-top:8px}
 .rules{display:grid;gap:18px}
 .rule{border:4px solid var(--navy);border-radius:10px;background:#fff;overflow:hidden}
 .rule h2{padding:14px 16px;font-family:var(--round);font-weight:800;font-size:18px;line-height:1.5}
-.rule ol{margin:0;border-top:3px solid var(--navy);background:var(--mist);padding:14px 18px 18px 40px;line-height:1.7}
-.rule li+li{margin-top:6px}
+.rule-body{border-top:3px solid var(--navy);background:var(--mist);padding:14px 18px 18px;line-height:1.75;overflow-wrap:anywhere}
+.rule-body>*+*{margin-top:10px}
+.rule-body h3{margin-top:18px;font-family:var(--round);font-weight:800;font-size:16px}
+.rule-body .num{display:flex;gap:6px}.rule-body .num span:first-child{flex:none;font-weight:700}
+.rule-body .note{font-size:14px}
+.rules-intro .callout,.rule-body .callout{border:3px solid var(--navy);border-radius:10px;background:var(--blush);padding:12px 14px;font-weight:700}
+.tabs{scroll-margin-top:80px}
+.rule-body .indent{margin-top:4px;padding-left:1.95em;font-size:15px}
+.faq p a,.rules-intro a,.rule-body a{color:var(--rust);font-weight:700;text-underline-offset:3px}.faq p a:hover,.rules-intro a:hover,.rule-body a:hover{color:var(--orange)}
+.rule-body .tbd{opacity:.65}
+.rule-body figure{margin:14px 0 0}
+.rule-body img{display:block;width:100%;height:auto;border:3px solid var(--navy);border-radius:8px;background:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tabs button{border:3px solid var(--navy);border-radius:10px;background:#fff;box-shadow:4px 4px 0 var(--navy);padding:10px 4px;font-family:var(--round);font-weight:800;font-size:clamp(13px,3.6vw,16px);line-height:1.3;white-space:nowrap;color:var(--navy);cursor:pointer;transition:background .2s}
+.tabs button:hover{background:var(--blush)}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.soon-s{border:3px dashed var(--navy);border-radius:10px;background:#fff;padding:18px;text-align:center;font-weight:700;line-height:1.6}
+.lightbox{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(40,44,86,.94)}
+.lightbox[hidden]{display:none}
+.lb-open,.lb-open body{overflow:hidden}
+.lb-bar{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px}
+.lb-bar button{width:44px;height:44px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-family:var(--round);font-weight:900;font-size:22px;line-height:1;cursor:pointer}
+.lb-bar button:hover{background:var(--blush)}
+.lb-close{margin-left:8px}
+.lb-pct{min-width:3.6em;text-align:center;color:#fff;font-weight:700}
+.lb-stage{flex:1;min-height:0;display:flex;overflow:auto;padding:0 16px 16px;overscroll-behavior:contain}
+.lb-stage img{margin:auto;flex:none;max-width:none;height:auto;border-radius:6px;background:#fff;cursor:zoom-in}
+.zoomed .lb-stage img{cursor:zoom-out}
+.jumps{display:flex;gap:8px;overflow-x:auto;margin:-6px -26px 6px;padding:6px 26px 12px;scrollbar-width:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 28px),transparent)}
+.jumps a{flex:none;border:2px solid var(--navy);border-radius:999px;background:#fff;padding:5px 13px;font-weight:700;font-size:14px;line-height:1.4;color:var(--navy);text-decoration:none;white-space:nowrap;transition:background .2s}
+.jumps a:hover{background:var(--blush)}
+.jumps::-webkit-scrollbar{display:none}
+.jumps.dragging{cursor:grabbing}.jumps.dragging a{pointer-events:none}
+.rule{scroll-margin-top:80px} /* 手機版右上角的選單按鈕不擋到標題 */
+.rule h2:focus{outline:none}
+.rules-credit{margin-top:22px;font-size:13px;text-align:center;opacity:.75}
 .soon{display:grid;justify-items:center;gap:14px;padding:30px 10px;text-align:center}
 .soon .win{width:150px}
 .soon h2{font-family:var(--round);font-weight:900;font-size:24px;line-height:1.4;margin-top:8px}
@@ -262,11 +297,20 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 .dock .cta{min-height:54px}
 .has-dock .hero{height:calc(100svh - 80px)}
 
+/* 回到頁面頂端：貼在內容欄的右下角 */
+.totop{position:fixed;z-index:12;right:max(14px,calc(50vw - 266px));bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;display:grid;place-items:center;padding:0;border:3px solid var(--navy);border-radius:10px;background:#fff;box-shadow:4px 4px 0 var(--navy);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s,background .2s}
+.totop svg{width:24px;fill:none;stroke:var(--navy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.totop:hover{background:var(--blush)}
+.far .totop{opacity:1;visibility:visible;transform:none}
+.has-dock .totop{bottom:calc(100px + env(safe-area-inset-bottom))}
+.lb-open .totop{display:none}
+
 /* ===== 電腦版：左選單、右 SNS ===== */
 @media (min-width:1080px) and (min-aspect-ratio:1/1){
   .bg .confetti{display:block}
   .col{width:clamp(390px,31.25vw,560px);max-width:none}
   .menu,.dock,.only-m{display:none!important}
+  .totop,.has-dock .totop{right:calc((100vw - clamp(390px,31.25vw,560px)) / 2 + 18px);bottom:22px}
   .has-dock .hero{height:100vh}
   .hero h1{margin-top:34px}
   .panel,.menu-open .panel{display:block;position:static;padding:0;background:none}

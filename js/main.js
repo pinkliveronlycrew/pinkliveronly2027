@@ -47,10 +47,155 @@
   };
   const fill = (n, o) => Array.from({ length: n }, () => o);
 
-  list('rules', SITE.rules || [], fill(2, { title: '[規範分類]', items: ['[規範內容]', '[規範內容]'] }),
-    (h) => `<div class="rules">${h}</div>`,
-    (r) => `<section class="rule"><h2>${esc(r.title)}</h2><ol>${(r.items || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>`,
-    '活動規範', 'matsuko');
+  /* ---------- 活動規範：三個分頁，內容寫在 content.js 的 rules ---------- */
+  const R = SITE.rules || {};
+  const inline = (t) => esc(t)
+    .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[(.+?)\]\(#(rules-[a-z]+)\)/g, '<a href="#$2" data-tab="$2">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const line = (t) => {
+    let m;
+    if ((m = t.match(/^!\[(.*?)\]\((.+?)\)$/))) return `<figure><a href="${esc(m[2])}" target="_blank" rel="noopener" title="點一下看大圖"><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy"></a></figure>`; /* 點圖開大圖 */
+    if ((m = t.match(/^【(.+)】$/))) return `<h3>${inline(m[1])}</h3>`;
+    if ((m = t.match(/^(\d{1,2}\.)\s*(.*)$/))) return `<p class="num"><span>${m[1]}</span><span>${inline(m[2])}</span></p>`;
+    if ((m = t.match(/^>\s*(.*)$/))) return `<p class="callout">${inline(m[1])}</p>`;
+    if ((m = t.match(/^-\s+(.*)$/))) return `<p class="indent">${inline(m[1])}</p>`;
+    if (/^[(（]靜候更新[)）]$/.test(t)) return '<p class="tbd">靜候更新</p>';
+    if (/^※/.test(t)) return `<p class="note">${inline(t)}</p>`;
+    return `<p>${inline(t)}</p>`;
+  };
+  const md = (text, k) => text.split(/^##\s+/m).slice(1).map((part, n) => {
+    const [title, ...rest] = part.split('\n');
+    const body = rest.map((t) => t.trim()).filter(Boolean).map(line).join('');
+    return { id: `${k}-${n + 1}`, title: title.trim(), html: `<section class="rule" id="${k}-${n + 1}"><h2>${inline(title.trim())}</h2><div class="rule-body">${body}</div></section>` };
+  });
+  [['circle', '社團參加'], ['general', '一般參加'], ['cosplay', 'Cosplay參加']].forEach(([k, label]) => {
+    const parts = md(R[k] || '', k);
+    /* 第一個 ## 之前的文字（例如提醒）放在分頁最上方，不放進框裡 */
+    const intro = (R[k] || '').split(/^##\s+/m)[0].split('\n').map((t) => t.trim()).filter(Boolean).map(line).join('');
+    /* 快速連結列：點了跳到該區塊 */
+    const jumps = parts.length > 1 ? `<nav class="jumps" aria-label="${label}規範快速連結">${parts.map((p) => `<a href="#${p.id}">${esc(p.title)}</a>`).join('')}</nav>` : '';
+    $(`#rules-${k}`).innerHTML = parts.length ? jumps + (intro ? `<div class="rules-intro">${intro}</div>` : '') + parts.map((p) => p.html).join('') : `<p class="soon-s">${label}規範準備中，公布後會放在這裡。</p>`;
+  });
+  /* 快速連結列不顯示捲軸：電腦上可用滑鼠滾輪或拖曳左右移動 */
+  document.querySelectorAll('.jumps').forEach((bar) => {
+    bar.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = bar.scrollWidth - bar.clientWidth;
+      if (max <= 0 || (e.deltaY < 0 && bar.scrollLeft <= 0) || (e.deltaY > 0 && bar.scrollLeft >= max - 1)) return;
+      e.preventDefault(); bar.scrollLeft += e.deltaY;
+    }, { passive: false });
+    let x0 = 0, l0 = 0, down = false, moved = false;
+    bar.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; l0 = bar.scrollLeft; });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (Math.abs(e.clientX - x0) > 4) { moved = true; bar.classList.add('dragging'); }
+      if (moved) bar.scrollLeft = l0 - (e.clientX - x0);
+    });
+    addEventListener('pointerup', () => { if (!down) return; down = false; setTimeout(() => bar.classList.remove('dragging')); });
+    bar.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  });
+  $('#rules-list').addEventListener('click', (e) => {
+    const a = e.target.closest('.jumps a');
+    if (!a) return;
+    e.preventDefault(); /* 不改網址，免得換到別頁 */
+    const t = document.getElementById(a.hash.slice(1));
+    t.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    /* 上面的圖片還在載入時，載入完版面會變長：載入後再對準一次 */
+    [...t.parentNode.querySelectorAll('img')].filter((im) => !im.complete && (t.compareDocumentPosition(im) & Node.DOCUMENT_POSITION_PRECEDING))
+      .forEach((im) => { im.loading = 'eager'; im.addEventListener('load', () => t.scrollIntoView({ block: 'start' }), { once: true }); });
+    t.querySelector('h2').setAttribute('tabindex', '-1'); t.querySelector('h2').focus({ preventScroll: true });
+  });
+  $('#rules-credit').textContent = R.credit || '';
+
+  /* 規範裡的圖片：點開用燈箱看，可以放大縮小、拖曳捲動 */
+  const lb = document.createElement('div');
+  lb.className = 'lightbox'; lb.hidden = true;
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', '圖片檢視');
+  lb.innerHTML = '<div class="lb-bar"><button type="button" class="lb-out" aria-label="縮小">−</button><span class="lb-pct" aria-live="polite">100%</span><button type="button" class="lb-in" aria-label="放大">＋</button><button type="button" class="lb-close" aria-label="關閉">✕</button></div><div class="lb-stage"><img alt=""></div>';
+  document.body.append(lb);
+  const lbImg = lb.querySelector('img'), lbStage = lb.querySelector('.lb-stage');
+  const ZOOMS = [1, 1.5, 2, 3, 4];
+  let zi = 0, lbFrom = null;
+  const lbSize = (cx, cy) => {
+    const w = lbImg.naturalWidth, h = lbImg.naturalHeight;
+    if (!w) return;
+    const sw = lbStage.clientWidth - 32, sh = lbStage.clientHeight - 16;
+    const fit = Math.min(sw / w, sh / h, 1);
+    const old = lbImg.offsetWidth || 1;
+    const fx = (lbStage.scrollLeft + (cx ?? lbStage.clientWidth / 2)) / old;
+    const fy = (lbStage.scrollTop + (cy ?? lbStage.clientHeight / 2)) / (lbImg.offsetHeight || 1);
+    lbImg.style.width = `${Math.round(w * fit * ZOOMS[zi])}px`;
+    lb.querySelector('.lb-pct').textContent = `${Math.round(ZOOMS[zi] * 100)}%`;
+    lb.classList.toggle('zoomed', zi > 0);
+    lbStage.scrollLeft = fx * lbImg.offsetWidth - (cx ?? lbStage.clientWidth / 2);
+    lbStage.scrollTop = fy * lbImg.offsetHeight - (cy ?? lbStage.clientHeight / 2);
+  };
+  const lbZoom = (d, cx, cy) => { zi = Math.max(0, Math.min(ZOOMS.length - 1, zi + d)); lbSize(cx, cy); };
+  const lbOpen = (a) => {
+    lbFrom = a; zi = 0;
+    lbImg.alt = a.querySelector('img')?.alt || '';
+    lbImg.onload = () => lbSize();
+    lbImg.src = a.getAttribute('href');
+    lb.hidden = false; root.classList.add('lb-open');
+    if (lbImg.complete) lbSize();
+    lb.querySelector('.lb-close').focus();
+  };
+  const lbClose = () => { lb.hidden = true; root.classList.remove('lb-open'); lbFrom?.focus(); };
+  $('#rules-list').addEventListener('click', (e) => {
+    const a = e.target.closest('figure a');
+    if (a) { e.preventDefault(); lbOpen(a); }
+  });
+  lb.querySelector('.lb-in').addEventListener('click', () => lbZoom(1));
+  lb.querySelector('.lb-out').addEventListener('click', () => lbZoom(-1));
+  lb.querySelector('.lb-close').addEventListener('click', lbClose);
+  lbImg.addEventListener('click', (e) => {
+    const r = lbStage.getBoundingClientRect();
+    zi = zi ? 0 : 2; lbSize(e.clientX - r.left, e.clientY - r.top);
+  });
+  lbStage.addEventListener('click', (e) => { if (e.target === lbStage) lbClose(); });
+  lbStage.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return; /* 觸控板捏合或 Ctrl+滾輪 縮放 */
+    e.preventDefault();
+    const r = lbStage.getBoundingClientRect();
+    lbZoom(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  addEventListener('resize', () => { if (!lb.hidden) lbSize(); });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); lbClose(); }
+    else if (e.key === '+' || e.key === '=') lbZoom(1);
+    else if (e.key === '-') lbZoom(-1);
+    else if (e.key === 'Tab') { /* 焦點留在燈箱裡 */
+      const f = [...lb.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+  const tabs = [...document.querySelectorAll('#rules-list [role=tab]')];
+  const pick = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      $(`#${t.getAttribute('aria-controls')}`).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  /* 連到規範分頁的連結（規範內或常見問題裡）：換到活動規範頁、切換分頁並捲到分頁按鈕 */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-tab]');
+    if (!a) return;
+    const tab = tabs.find((t) => t.getAttribute('aria-controls') === a.dataset.tab);
+    if (!tab) return;
+    e.preventDefault();
+    const go = () => { pick(tab, true); $('#rules-list .tabs').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); };
+    if ($('#p-rules').hidden) { location.hash = '#rules'; setTimeout(go, 60); } else go();
+  });
+  tabs.forEach((t, n) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); pick(tabs[(n + d + tabs.length) % tabs.length], true); }
+    });
+  });
   list('circles', SITE.circles, fill(6, { booth: '[攤位編號]', name: '[社團名稱]' }),
     (h) => `<ul class="grid">${h}</ul>`,
     (r, d) => {
@@ -67,7 +212,7 @@
     '大會商品', 'waha');
   list('faq', SITE.faq.filter((f) => f.a || SITE.demo), [],
     (h) => `<div class="faq">${h}</div>`,
-    (r) => `<details><summary>${esc(r.q)}</summary><p>${esc(r.a || '[回答內容]')}</p></details>`,
+    (r) => `<details><summary>${esc(r.q)}</summary><p>${(r.a || '[回答內容]').split(/\n\s*\n/).map((x) => `<span class="para">${inline(x)}</span>`).join('')}</p></details>`,
     '常見問題', 'sukiya');
   $('#faq-list details')?.setAttribute('open', '');
 
@@ -92,7 +237,15 @@
   show(false);
 
   /* 首頁下方的往下提示：一滑動就隱藏 */
-  addEventListener('scroll', () => root.classList.toggle('scrolled', scrollY > 30), { passive: true });
+  addEventListener('scroll', () => {
+    root.classList.toggle('scrolled', scrollY > 30);
+    const far = scrollY > 500; /* 捲到下面才出現回到頂端按鈕 */
+    if (far !== root.classList.contains('far')) { root.classList.toggle('far', far); $('#totop').tabIndex = far ? 0 : -1; }
+  }, { passive: true });
+  $('#totop').addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    document.querySelector('.page:not([hidden]) h1[tabindex]')?.focus({ preventScroll: true });
+  });
   $('#more').addEventListener('click', () => $('#p-info .title').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }));
 
   /* ---------- 開場 ---------- */
