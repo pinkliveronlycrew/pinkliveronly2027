@@ -143,6 +143,7 @@ h1:focus{outline:0}
 .col{position:relative;width:100%;max-width:560px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column;box-shadow:0 0 0 5px var(--navy);container-type:inline-size}
 .page{flex:1;display:flex;flex-direction:column}
 footer{background:var(--navy);color:#fff;padding:30px 26px;font-size:14px;line-height:1.9;text-align:center}
+footer .credit{display:inline-block;margin-top:4px;font-size:.9em;opacity:.85}
 footer a,.notice a{text-decoration:none;transition:color .2s}footer a:hover{color:var(--pink)}.notice a:hover{color:var(--rust)}
 .hero h1 img{filter:drop-shadow(5px 5px 0 var(--navy))}
 /* 閃光：放大縮小、一閃一閃 */
