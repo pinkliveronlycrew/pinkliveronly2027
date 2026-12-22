@@ -47,28 +47,32 @@
   };
   const fill = (n, o) => Array.from({ length: n }, () => o);
 
+  list('rules', SITE.rules || [], fill(2, { title: '[規範分類]', items: ['[規範內容]', '[規範內容]'] }),
+    (h) => `<div class="rules">${h}</div>`,
+    (r) => `<section class="rule"><h2>${esc(r.title)}</h2><ol>${(r.items || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>`,
+    '活動規範', 'matsuko');
   list('circles', SITE.circles, fill(6, { booth: '[攤位編號]', name: '[社團名稱]' }),
     (h) => `<ul class="grid">${h}</ul>`,
     (r, d) => {
       const name = link(r.url) ? `<a href="${link(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name);
       return `<li>${pic(r.img, r.name, d && '[社團圖]')}<p class="no">${esc(r.booth)}</p><p class="name">${name}</p></li>`;
-    }, '社團名單', 'matsuko');
+    }, '社團名單', 'baozitou');
   list('events', SITE.events, fill(2, { time: '[活動時間]', name: '[活動名稱]', text: '[活動說明與參加方式]' }),
     (h) => `<div class="cards">${h}</div>`,
     (r, d) => `<article class="card">${r.img || d ? pic(r.img, r.name, d && '[活動圖]') : ''}<p class="time">${esc(r.time)}</p><h2>${esc(r.name)}</h2><p class="text">${esc(r.text)}</p></article>`,
-    '特別活動', 'baozitou');
+    '特別企劃', 'maoxiaqu');
   list('goods', SITE.goods, fill(4, { name: '[商品名稱]', price: '[價格]' }),
     (h) => `<ul class="grid goods">${h}</ul>`,
     (r, d) => `<li>${pic(r.img, r.name, d && '[商品圖]')}<p class="name">${esc(r.name)}</p>${r.price ? `<p class="price">NT$ ${esc(r.price)}</p>` : ''}</li>`,
-    '大會商品', 'maoxiaqu');
+    '大會商品', 'waha');
   list('faq', SITE.faq.filter((f) => f.a || SITE.demo), [],
     (h) => `<div class="faq">${h}</div>`,
     (r) => `<details><summary>${esc(r.q)}</summary><p>${esc(r.a || '[回答內容]')}</p></details>`,
-    '常見問題', 'waha');
+    '常見問題', 'sukiya');
   $('#faq-list details')?.setAttribute('open', '');
 
   /* ---------- 換頁與手機選單 ---------- */
-  const PAGES = ['info', 'circles', 'events', 'goods', 'faq'];
+  const PAGES = ['info', 'rules', 'circles', 'events', 'goods', 'faq'];
   const menu = (open) => {
     root.classList.toggle('menu-open', open);
     $('#menu').setAttribute('aria-expanded', open);

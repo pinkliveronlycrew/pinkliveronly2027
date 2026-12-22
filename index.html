@@ -31,6 +31,7 @@
 <div id="opening" class="opening" role="dialog" aria-modal="true" aria-label="校慶開場">
   <div id="loading" class="loading">
     <img class="deco burst l1" src="images/deco/burst.svg" alt=""><img class="deco burst l2" src="images/deco/burst.svg" alt="">
+    <div class="confetti" data-n="22" aria-hidden="true"></div>
     <img class="deco l3" src="images/deco/star.svg" alt=""><img class="deco l4" src="images/deco/star.svg" alt=""><img class="deco l5" src="images/deco/star.svg" alt="">
     <div class="load-logo"><img class="pale" src="images/logo.png" alt="粉肝校慶萬遊會"><img id="loadLogo" src="images/logo.png" alt=""></div>
     <div class="load-bar"><div id="loadBar"></div></div>
@@ -64,10 +65,11 @@
       <nav class="timetable" aria-label="網站選單">
         <p>粉肝高中課表</p>
         <a href="#info"><span>朝會</span>活動資訊</a>
-        <a href="#circles"><span>第一節</span>社團名單</a>
-        <a href="#events"><span>第二節</span>特別活動</a>
-        <a href="#goods"><span>第三節</span>大會商品</a>
-        <a href="#faq"><span>第四節</span>常見問題</a>
+        <a href="#rules"><span>第一節</span>活動規範</a>
+        <a href="#circles"><span>第二節</span>社團名單</a>
+        <a href="#events"><span>第三節</span>特別企劃</a>
+        <a href="#goods"><span>第四節</span>大會商品</a>
+        <a href="#faq"><span>第五節</span>常見問題</a>
       </nav>
       <button type="button" class="replay" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12A8 8 0 1 0 7 5.800M4 2V8H10"/></svg>重看開場</button>
     </div>
@@ -96,6 +98,7 @@
         <div class="notice">
           <h3>校慶通知單</h3>
           <dl>
+            <div><dt>活動名稱</dt><dd>粉肝校慶萬遊會<span class="en">Pinkliver High ONEYO Fair</span></dd></div>
             <div><dt>日期</dt><dd>2027年6月26日（六）</dd></div>
             <div><dt>時間</dt><dd>10:30～15:00</dd></div>
             <div><dt>地點</dt><dd>三重綜合體育館</dd></div>
@@ -108,10 +111,11 @@
     </section>
 
     <!-- 其他頁面：data-char 是頁首的角色代號，內容在 js/content.js 修改 -->
-    <section class="page" id="p-circles" hidden><header class="head" data-char="matsuko"><div class="bunting"></div><span>第一節</span><h1 tabindex="-1">社團名單</h1></header><div class="body" id="circles-list"></div></section>
-    <section class="page" id="p-events" hidden><header class="head" data-char="baozitou"><div class="bunting"></div><span>第二節</span><h1 tabindex="-1">特別活動</h1></header><div class="body blue" id="events-list"></div></section>
-    <section class="page" id="p-goods" hidden><header class="head" data-char="maoxiaqu"><div class="bunting"></div><span>第三節</span><h1 tabindex="-1">大會商品</h1></header><div class="body pink" id="goods-list"></div></section>
-    <section class="page" id="p-faq" hidden><header class="head" data-char="waha"><div class="bunting"></div><span>第四節</span><h1 tabindex="-1">常見問題</h1></header><div class="body" id="faq-list"></div></section>
+    <section class="page" id="p-rules" hidden><header class="head" data-char="matsuko"><div class="bunting"></div><span>第一節</span><h1 tabindex="-1">活動規範</h1></header><div class="body" id="rules-list"></div></section>
+    <section class="page" id="p-circles" hidden><header class="head" data-char="baozitou"><div class="bunting"></div><span>第二節</span><h1 tabindex="-1">社團名單</h1></header><div class="body" id="circles-list"></div></section>
+    <section class="page" id="p-events" hidden><header class="head" data-char="maoxiaqu"><div class="bunting"></div><span>第三節</span><h1 tabindex="-1">特別企劃</h1></header><div class="body blue" id="events-list"></div></section>
+    <section class="page" id="p-goods" hidden><header class="head" data-char="waha"><div class="bunting"></div><span>第四節</span><h1 tabindex="-1">大會商品</h1></header><div class="body pink" id="goods-list"></div></section>
+    <section class="page" id="p-faq" hidden><header class="head" data-char="sukiya"><div class="bunting"></div><span>第五節</span><h1 tabindex="-1">常見問題</h1></header><div class="body" id="faq-list"></div></section>
 
     <footer>主辦單位　<a href="https://x.com/Pinkliver_only" target="_blank" rel="noopener">粉肝連攤管理委員會</a><br>協辦單位　<a href="https://boogooteam.com/zhTW" target="_blank" rel="noopener">布穀町BooGooTEAM</a></footer>
   </main>
