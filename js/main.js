@@ -64,10 +64,16 @@
     if (/^※/.test(t)) return `<p class="note">${inline(t)}</p>`;
     return `<p>${inline(t)}</p>`;
   };
+  /* 每一段的固定連結：標題後面寫 {#英文短名}，網址/#短名 就會打開這一段 */
+  const SECTIONS = {};
   const md = (text, k) => text.split(/^##\s+/m).slice(1).map((part, n) => {
-    const [title, ...rest] = part.split('\n');
+    const [head, ...rest] = part.split('\n');
+    const m = head.match(/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/);
+    const title = (m ? m[1] : head).trim();
+    const id = m && !document.getElementById(m[2]) && !SECTIONS[m[2]] ? m[2] : `${k}-${n + 1}`;
+    SECTIONS[id] = `rules-${k}`;
     const body = rest.map((t) => t.trim()).filter(Boolean).map(line).join('');
-    return { id: `${k}-${n + 1}`, title: title.trim(), html: `<section class="rule" id="${k}-${n + 1}"><h2>${inline(title.trim())}</h2><div class="rule-body">${body}</div></section>` };
+    return { id, title, html: `<section class="rule" id="${id}"><h2>${inline(title)}</h2><div class="rule-body">${body}</div></section>` };
   });
   [['circle', '社團參加'], ['general', '一般參加'], ['cosplay', 'Cosplay參加']].forEach(([k, label]) => {
     const parts = md(R[k] || '', k);
@@ -99,13 +105,16 @@
     const a = e.target.closest('.jumps a');
     if (!a) return;
     e.preventDefault(); /* 不改網址，免得換到別頁 */
-    const t = document.getElementById(a.hash.slice(1));
-    t.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    goSection(document.getElementById(a.hash.slice(1)), true);
+  });
+  /* 捲到某一段 */
+  const goSection = (t, smooth) => {
+    t.scrollIntoView({ behavior: smooth && !still ? 'smooth' : 'auto', block: 'start' });
     /* 上面的圖片還在載入時，載入完版面會變長：載入後再對準一次 */
     [...t.parentNode.querySelectorAll('img')].filter((im) => !im.complete && (t.compareDocumentPosition(im) & Node.DOCUMENT_POSITION_PRECEDING))
       .forEach((im) => { im.loading = 'eager'; im.addEventListener('load', () => t.scrollIntoView({ block: 'start' }), { once: true }); });
     t.querySelector('h2').setAttribute('tabindex', '-1'); t.querySelector('h2').focus({ preventScroll: true });
-  });
+  };
   $('#rules-credit').textContent = R.credit || '';
 
   /* 規範裡的圖片：點開用燈箱看，可以放大縮小、拖曳捲動 */
@@ -223,12 +232,25 @@
     $('#menu').setAttribute('aria-expanded', open);
     $('#menu').setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
   };
+  /* 網址是某一段（#shipping）或某個分頁（#rules-cosplay）：打開活動規範、切到那個分頁並捲過去 */
+  const goHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const tabId = SECTIONS[h] || (tabs.some((t) => t.getAttribute('aria-controls') === h) ? h : '');
+    if (!tabId) return false;
+    pick(tabs.find((t) => t.getAttribute('aria-controls') === tabId));
+    const t = document.getElementById(h);
+    requestAnimationFrame(() => (SECTIONS[h] ? goSection(t) : $('#rules-list .tabs').scrollIntoView({ block: 'start' })));
+    return true;
+  };
   const show = (move) => {
-    const id = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'info';
+    const h = location.hash.slice(1);
+    const deep = SECTIONS[decodeURIComponent(h)] || /^rules-(circle|general|cosplay)$/.test(h);
+    const id = deep ? 'rules' : PAGES.includes(h) ? h : 'info';
     PAGES.forEach((p) => { $(`#p-${p}`).hidden = p !== id; });
     document.querySelectorAll('.timetable a').forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     menu(false);
-    if (move) { scrollTo(0, 0); $(`#p-${id} h1[tabindex]`)?.focus({ preventScroll: true }); }
+    if (deep) goHash();
+    else if (move) { scrollTo(0, 0); $(`#p-${id} h1[tabindex]`)?.focus({ preventScroll: true }); }
   };
   addEventListener('hashchange', () => show(true));
   document.querySelectorAll('.timetable a').forEach((a) => a.addEventListener('click', () => { menu(false); scrollTo(0, 0); }));
@@ -401,7 +423,7 @@
     try { localStorage.setItem(KEY, '1'); } catch { /* 無痕模式等情況：下次會再播一次 */ }
     $('#site').inert = false;
     $('#opening').classList.add('out');
-    closing = setTimeout(() => { root.classList.remove('is-opening'); $('#opening').classList.remove('out'); closing = 0; }, still ? 0 : 450);
+    closing = setTimeout(() => { root.classList.remove('is-opening'); $('#opening').classList.remove('out'); closing = 0; goHash(); }, still ? 0 : 450);
   };
   const play = () => {
     clearTimeout(closing); closing = 0;
