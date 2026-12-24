@@ -15,8 +15,8 @@ const SITE = {
      note   按鈕下方的小字；留空 '' 就會直接顯示 status
             例：note: '7/1 12:00 開放'
      ※ 就算寫了「開放中」，沒有貼網址的話按鈕仍然不能點 */
-  signup: { label: '社團報名', status: '尚未開放', url: '', note: '' },
-  ticket: { label: '購買門票', status: '尚未開放', url: '', note: '' },
+  signup: { label: '社團報名', status: '尚未開放', url: '', note: '1/1 開放' },
+  ticket: { label: '購買門票', status: '尚未開放', url: '', note: '5/10 開放' },
 
   /* ---------- 示範內容 ----------
      true  ＝ 還沒有資料的頁面，先顯示 [社團名稱] 這類示範格子
