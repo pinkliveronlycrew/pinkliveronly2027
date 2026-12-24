@@ -96,7 +96,7 @@ h1:focus{outline:0}
 .confetti svg{width:100%;overflow:visible;animation:flip var(--f) linear var(--d) infinite}
 @keyframes fall{to{transform:translateY(calc(100vh + 80px))}}
 @keyframes sway{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
-@keyframes flip{from{transform:rotate(var(--r)) rotateX(0)}to{transform:rotate(calc(var(--r) + 180deg)) rotateX(360deg)}}
+@keyframes flip{from{transform:rotate(var(--r)) rotateX(0)}to{transform:rotate(calc(var(--r) + 360deg)) rotateX(360deg)}}
 @media (prefers-reduced-motion:reduce){.confetti i{top:var(--y)}.confetti svg{transform:rotate(var(--r))}}
 .box{position:absolute;z-index:4;left:calc(var(--u)*170);top:calc(var(--u)*588);width:calc(var(--u)*1100);height:calc(var(--u)*186);border:5px solid var(--navy);border-radius:14px;background:#fff;box-shadow:8px 8px 0 var(--navy);padding:calc(var(--u)*42) calc(var(--u)*48) calc(var(--u)*20);text-align:left;font-family:var(--round);font-weight:700;font-size:max(16px,calc(var(--u)*30));line-height:1.5}
 #line{display:block;height:100%}
