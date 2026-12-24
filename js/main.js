@@ -5,6 +5,9 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const link = (u) => (/^https?:\/\//.test(u || '') ? esc(u) : '');
+  /* 規範、名單、商品等內容圖片的網址自動加上 index.html 裡的版本號（?v=…）：換圖後只要改版本號，訪客就會看到新圖 */
+  const V = ((document.currentScript && document.currentScript.src) || '').match(/[?&]v=([^&#]+)/)?.[1] || '';
+  const ver = (u) => (!u || !V || /^(https?:|data:)/.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}v=${V}`);
   const C = SITE.characters;
   const BAR = '<div class="bar"><i></i><i></i><i></i></div>';
   const face = (id, attr = '') => `<div class="win ${attr}" data-who="${id}">${BAR}<div class="face"><img src="${esc(C[id].img)}" alt=""></div></div>`;
@@ -38,7 +41,7 @@
   });
 
   /* ---------- 各頁清單 ---------- */
-  const pic = (img, name, demo) => demo ? `<div class="pic demo">${demo}</div>` : `<div class="pic">${img ? `<img src="${esc(img)}" alt="${esc(name)}" loading="lazy">` : esc([...name][0] || '')}</div>`;
+  const pic = (img, name, demo) => demo ? `<div class="pic demo">${demo}</div>` : `<div class="pic">${img ? `<img src="${esc(ver(img))}" alt="${esc(name)}" loading="lazy">` : esc([...name][0] || '')}</div>`;
   const list = (id, data, sample, wrap, item, title, who) => {
     const rows = data.length ? data : SITE.demo ? sample : [];
     $(`#${id}-list`).innerHTML = rows.length
@@ -56,7 +59,7 @@
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   const line = (t) => {
     let m;
-    if ((m = t.match(/^!\[(.*?)\]\((.+?)\)$/))) return `<figure><a href="${esc(m[2])}" target="_blank" rel="noopener" title="點一下看大圖"><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy"></a></figure>`; /* 點圖開大圖 */
+    if ((m = t.match(/^!\[(.*?)\]\((.+?)\)$/))) return `<figure><a href="${esc(ver(m[2]))}" target="_blank" rel="noopener" title="點一下看大圖"><img src="${esc(ver(m[2]))}" alt="${esc(m[1])}" loading="lazy"></a></figure>`; /* 點圖開大圖 */
     if ((m = t.match(/^【(.+)】$/))) return `<h3>${inline(m[1])}</h3>`;
     if ((m = t.match(/^(\d{1,2}\.)\s*(.*)$/))) return `<p class="num"><span>${m[1]}</span><span>${inline(m[2])}</span></p>`;
     if ((m = t.match(/^>\s*(.*)$/))) return `<p class="callout">${inline(m[1])}</p>`;
