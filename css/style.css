@@ -245,7 +245,7 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 .rule h2{padding:14px 16px;font-family:var(--round);font-weight:800;font-size:18px;line-height:1.5}
 .rule-body{border-top:3px solid var(--navy);background:var(--mist);padding:14px 18px 18px;line-height:1.75;overflow-wrap:anywhere}
 .rule-body>*+*{margin-top:10px}
-.rule-body h3{margin-top:18px;font-family:var(--round);font-weight:800;font-size:16px}
+.rule-body h3{margin-top:18px;font-family:var(--round);font-weight:800;font-size:16px}.rule-body>h3:first-child{margin-top:0}
 .rule-body .num{display:flex;gap:6px}.rule-body .num span:first-child{flex:none;font-weight:700}
 .rule-body .note{font-size:14px}
 .rules-intro .callout,.rule-body .callout{border:3px solid var(--navy);border-radius:10px;background:var(--blush);padding:12px 14px;font-weight:700}

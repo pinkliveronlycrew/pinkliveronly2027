@@ -52,6 +52,7 @@
   const inline = (t) => esc(t)
     .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\[(.+?)\]\(#(rules-[a-z]+)\)/g, '<a href="#$2" data-tab="$2">$1</a>')
+    .replace(/\[(.+?)\]\(#([a-z0-9-]+)\)/g, '<a href="#$2" data-sec="$2">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   const line = (t) => {
     let m;
@@ -196,6 +197,14 @@
     if (!tab) return;
     e.preventDefault();
     const go = () => { pick(tab, true); $('#rules-list .tabs').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); };
+    if ($('#p-rules').hidden) { location.hash = '#rules'; setTimeout(go, 60); } else go();
+  });
+  /* 連到規範某一段的連結（[文字](#shipping)）：切到那個分頁並捲過去 */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-sec]');
+    if (!a || !SECTIONS[a.dataset.sec]) return;
+    e.preventDefault();
+    const go = () => { pick(tabs.find((t) => t.getAttribute('aria-controls') === SECTIONS[a.dataset.sec])); goSection(document.getElementById(a.dataset.sec), true); };
     if ($('#p-rules').hidden) { location.hash = '#rules'; setTimeout(go, 60); } else go();
   });
   tabs.forEach((t, n) => {
