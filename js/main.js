@@ -330,7 +330,7 @@
     if (!O.bgm) return none;
     const AC = window.AudioContext || window.webkitAudioContext;
     let ctx = null, gain = null, bytes = null, buf = null, src = null, el = null, want = false, timer = 0, fader = 0;
-    if (AC && location.protocol !== 'file:') fetch(O.bgm).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { bytes = b; }).catch(() => {});
+    if (AC && location.protocol !== 'file:') fetch(ver(O.bgm)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { bytes = b; }).catch(() => {});
     const ensure = () => {
       if (ctx || !AC || !bytes) return;
       /* iPhone 靜音模式下 Web Audio 預設不出聲：設成播放模式（較新的 iOS 才支援） */
@@ -343,7 +343,7 @@
     const drop = () => { if (src) { try { src.stop(); } catch { /* 已停 */ } src.disconnect(); src = null; } };
     const elStop = () => { clearInterval(fader); if (el) { el.muted = true; el.pause(); el.volume = 1; } };
     const elPlay = (fresh) => {
-      if (!el) { el = new Audio(O.bgm); el.loop = true; el.preload = 'auto'; }
+      if (!el) { el = new Audio(ver(O.bgm)); el.loop = true; el.preload = 'auto'; }
       clearInterval(fader); el.volume = 1; el.muted = false;
       if (fresh) { try { el.currentTime = 0; } catch { /* 還沒載入 */ } }
       el.play().then(() => { if (!want || !sound) elStop(); }).catch(() => {});

@@ -48,7 +48,7 @@ const SITE = {
      voice 是出場時的音效，不要聲音就把 , voice: '…' 這一段刪掉
      lines 可以自由增加或刪減；最後一句說完會跳出 WILL YOU ATTEND? */
   opening: {
-    bgm: 'audio/bgm.mp3',   // 開場背景音樂（目前是暫用的原創曲），例如 'audio/bgm.mp3'；留空 '' 就沒有音樂
+    bgm: 'audio/bgm.mp3',   // 開場背景音樂（已取得授權的〈日常午後〉），例如 'audio/bgm.mp3'；留空 '' 就沒有音樂
     lines: [
       { who: 'baozitou', face: '1>2', text: 'YO～那邊那位同學，你是不是在找校門？', voice: 'audio/baozitou.mp3' },
       { who: 'maoxiaqu', face: '1>2', text: '嗯？這個眼神...根據我的推理，是粉肝沒錯！', voice: 'audio/maoxiaqu.mp3' },
