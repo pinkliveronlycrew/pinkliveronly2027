@@ -210,7 +210,7 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 .notice{background:#fff;border:4px solid var(--navy);border-radius:4px;box-shadow:7px 7px 0 var(--navy);padding:24px 22px}
 .notice h3{text-align:center;font-family:var(--round);font-weight:900;font-size:24px;line-height:1.3;margin-bottom:16px}
 .notice dl div{display:flex;border-top:2px solid var(--navy);padding:12px 0}
-.notice dt{flex:none;width:84px;font-weight:700}.notice dd{font-weight:500}.notice dd .en{display:block;font-size:.9em;line-height:1.5}
+.notice dt{flex:none;width:84px;font-weight:700}.notice dd{font-weight:500}.notice dd .en{display:block;font-size:.9em;line-height:1.5}.en.sub{margin-top:2px;opacity:.65}
 .only-m{margin-top:30px}
 
 /* 內頁頁首 */
