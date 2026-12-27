@@ -314,7 +314,7 @@
   let sound = true, voice = null;
   try { sound = localStorage.getItem(SOUND) !== 'off'; } catch { /* 讀不到設定就預設開啟 */ }
   const voices = {};
-  [...O.lines, O.yes, O.maybe].forEach((l) => { if (l.voice && !voices[l.voice]) { const a = new Audio(l.voice); a.preload = 'auto'; voices[l.voice] = a; } });
+  [...O.lines, O.yes, O.maybe].forEach((l) => { if (l.voice && !voices[l.voice]) { const a = new Audio(ver(l.voice)); a.preload = 'auto'; voices[l.voice] = a; } });
   const hush = () => { if (voice) { voice.pause(); try { voice.currentTime = 0; } catch { /* 還沒載入 */ } voice = null; } };
   const speak = (l) => {
     hush();
