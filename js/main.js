@@ -223,10 +223,26 @@
       const name = link(r.url) ? `<a href="${link(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name);
       return `<li>${pic(r.img, r.name, d && '[社團圖]')}<p class="no">${esc(r.booth)}</p><p class="name">${name}</p></li>`;
     }, '社團名單', 'baozitou');
-  list('events', SITE.events, fill(2, { time: '[活動時間]', name: '[活動名稱]', text: '[活動說明與參加方式]' }),
-    (h) => `<div class="cards">${h}</div>`,
-    (r, d) => `<article class="card">${r.img || d ? pic(r.img, r.name, d && '[活動圖]') : ''}<p class="time">${esc(r.time)}</p><h2>${esc(r.name)}</h2><p class="text">${esc(r.text)}</p></article>`,
-    '特別企劃', 'maoxiaqu');
+  /* ---------- 特別企劃：內容寫在 content.js 的 events ---------- */
+  const EV_ICON = {
+    sheet: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16h6"/>',
+    box: '<path d="M4 9h16v11H4z"/><path d="M3 9l2-4h14l2 4M9 13h6"/>',
+    gift: '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  };
+  const br = (t) => inline(t).replace(/\n/g, '<br>');
+  const evSample = [{ title: '[活動名稱]', highlight: '', lead: '[活動說明]', steps: [{ icon: 'sheet', title: '[步驟]', text: '[步驟說明]' }], infos: [{ label: '活動時間', value: '[時間]' }] }];
+  const evRows = SITE.events.length ? SITE.events : SITE.demo ? evSample : [];
+  $('#events-list').innerHTML = evRows.length ? evRows.map((e, i) => {
+    const art = e.img ? `<div class="ev-art"><img src="${esc(ver(e.img))}" alt="${esc(e.title + (e.highlight || ''))}" loading="lazy"></div>` : SITE.demo ? '<div class="ev-art demo">[活動圖片]</div>' : '';
+    const steps = (e.steps || []).length ? `<h3 class="ev-sub">參加方式</h3><ol class="ev-steps">${e.steps.map((s, n) => `<li><span class="no">${n + 1}</span>${EV_ICON[s.icon] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${EV_ICON[s.icon]}</svg>` : ''}<h4>${esc(s.title)}</h4><p>${br(s.text)}</p></li>`).join('')}</ol>` : '';
+    const zones = (e.zones || []).length ? `<div class="ev-zones">${e.zones.map((z) => `<div class="ev-zone"><h3>${esc(z.title)}</h3><p>${br(z.text)}</p></div>`).join('')}</div>` : '';
+    const infos = (e.infos || []).length ? `<dl class="ev-infos">${e.infos.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</dd></div>`).join('')}</dl>` : '';
+    const note = e.note ? `<p class="ev-note">${br(e.note)}</p>` : '';
+    return `<section class="ev"><span class="ev-tag">特別企劃 ${String(i + 1).padStart(2, '0')}</span><h2${e.oneLine ? ' class="one"' : ''}>${esc(e.title)}${e.highlight ? `${e.oneLine ? '' : '<br>'}<em>${esc(e.highlight)}</em>` : ''}</h2>${e.lead ? `<p class="ev-lead">${br(e.lead)}</p>` : ''}${art}${steps}${zones}${infos}${note}</section>`;
+  }).join('<hr class="ev-hr">') : `<div class="soon">${face('maoxiaqu', ALT.maoxiaqu ? 'alt' : '')}<h2>特別企劃準備中</h2><p>公布後會放在這裡，<br>也歡迎追蹤我們的社群。</p></div>`;
   list('goods', SITE.goods, fill(4, { name: '[商品名稱]', price: '[價格]' }),
     (h) => `<ul class="grid goods">${h}</ul>`,
     (r, d) => `<li>${pic(r.img, r.name, d && '[商品圖]')}<p class="name">${esc(r.name)}</p>${r.price ? `<p class="price">NT$ ${esc(r.price)}</p>` : ''}</li>`,
