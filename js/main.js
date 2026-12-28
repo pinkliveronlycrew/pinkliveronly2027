@@ -5,7 +5,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const link = (u) => (/^https?:\/\//.test(u || '') ? esc(u) : '');
-  /* 規範、名單、商品等內容圖片的網址自動加上 index.html 裡的版本號（?v=…）：換圖後只要改版本號，訪客就會看到新圖 */
+  /* 活動辦法、名單、商品等內容圖片的網址自動加上 index.html 裡的版本號（?v=…）：換圖後只要改版本號，訪客就會看到新圖 */
   const V = ((document.currentScript && document.currentScript.src) || '').match(/[?&]v=([^&#]+)/)?.[1] || '';
   const ver = (u) => (!u || !V || /^(https?:|data:)/.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}v=${V}`);
   const C = SITE.characters;
@@ -50,7 +50,7 @@
   };
   const fill = (n, o) => Array.from({ length: n }, () => o);
 
-  /* ---------- 活動規範：三個分頁，內容寫在 content.js 的 rules ---------- */
+  /* ---------- 活動辦法：三個分頁，內容寫在 content.js 的 rules ---------- */
   const R = SITE.rules || {};
   const inline = (t) => esc(t)
     .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -84,8 +84,8 @@
     /* 第一個 ## 之前的文字（例如提醒）放在分頁最上方，不放進框裡 */
     const intro = (R[k] || '').split(/^##\s+/m)[0].split('\n').map((t) => t.trim()).filter(Boolean).map(line).join('');
     /* 快速連結列：點了跳到該區塊 */
-    const jumps = parts.length > 1 ? `<nav class="jumps" aria-label="${label}規範快速連結">${parts.map((p) => `<a href="#${p.id}">${esc(p.title)}</a>`).join('')}</nav>` : '';
-    $(`#rules-${k}`).innerHTML = parts.length ? jumps + (intro ? `<div class="rules-intro">${intro}</div>` : '') + parts.map((p) => p.html).join('') : `<p class="soon-s">${label}規範準備中，公布後會放在這裡。</p>`;
+    const jumps = parts.length > 1 ? `<nav class="jumps" aria-label="${label}辦法快速連結">${parts.map((p) => `<a href="#${p.id}">${esc(p.title)}</a>`).join('')}</nav>` : '';
+    $(`#rules-${k}`).innerHTML = parts.length ? jumps + (intro ? `<div class="rules-intro">${intro}</div>` : '') + parts.map((p) => p.html).join('') : `<p class="soon-s">${label}辦法準備中，公布後會放在這裡。</p>`;
   });
   /* 快速連結列不顯示捲軸：電腦上可用滑鼠滾輪或拖曳左右移動 */
   document.querySelectorAll('.jumps').forEach((bar) => {
@@ -121,7 +121,7 @@
   };
   $('#rules-credit').textContent = R.credit || '';
 
-  /* 規範裡的圖片：點開用燈箱看，可以放大縮小、拖曳捲動 */
+  /* 活動辦法裡的圖片：點開用燈箱看，可以放大縮小、拖曳捲動 */
   const lb = document.createElement('div');
   lb.className = 'lightbox'; lb.hidden = true;
   lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', '圖片檢視');
@@ -192,7 +192,7 @@
     });
     if (focus) tab.focus();
   };
-  /* 連到規範分頁的連結（規範內或常見問題裡）：換到活動規範頁、切換分頁並捲到分頁按鈕 */
+  /* 連到活動辦法分頁的連結（活動辦法內或常見問題裡）：換到活動辦法頁、切換分頁並捲到分頁按鈕 */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-tab]');
     if (!a) return;
@@ -202,7 +202,7 @@
     const go = () => { pick(tab, true); $('#rules-list .tabs').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); };
     if ($('#p-rules').hidden) { location.hash = '#rules'; setTimeout(go, 60); } else go();
   });
-  /* 連到規範某一段的連結（[文字](#shipping)）：切到那個分頁並捲過去 */
+  /* 連到活動辦法某一段的連結（[文字](#shipping)）：切到那個分頁並捲過去 */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-sec]');
     if (!a || !SECTIONS[a.dataset.sec]) return;
@@ -244,7 +244,7 @@
     $('#menu').setAttribute('aria-expanded', open);
     $('#menu').setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
   };
-  /* 網址是某一段（#shipping）或某個分頁（#rules-cosplay）：打開活動規範、切到那個分頁並捲過去 */
+  /* 網址是某一段（#shipping）或某個分頁（#rules-cosplay）：打開活動辦法、切到那個分頁並捲過去 */
   const goHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));
     const tabId = SECTIONS[h] || (tabs.some((t) => t.getAttribute('aria-controls') === h) ? h : '');
