@@ -68,17 +68,20 @@
     if (/^※/.test(t)) return `<p class="note">${inline(t)}</p>`;
     return `<p>${inline(t)}</p>`;
   };
-  /* 每一段的固定連結：標題後面寫 {#英文短名}，網址/#短名 就會打開這一段 */
+  /* 每一段的固定連結：標題後面寫 {#英文短名}，網址/#短名 就會打開這一段
+     標題最後再加 {隱藏}，這一段就先不顯示，拿掉就會出現 */
   const SECTIONS = {};
   const md = (text, k) => text.split(/^##\s+/m).slice(1).map((part, n) => {
-    const [head, ...rest] = part.split('\n');
+    const [raw, ...rest] = part.split('\n');
+    if (/\{隱藏\}\s*$/.test(raw)) return null;
+    const head = raw.replace(/\s*\{隱藏\}\s*$/, '');
     const m = head.match(/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/);
     const title = (m ? m[1] : head).trim();
     const id = m && !document.getElementById(m[2]) && !SECTIONS[m[2]] ? m[2] : `${k}-${n + 1}`;
     SECTIONS[id] = `rules-${k}`;
     const body = rest.map((t) => t.trim()).filter(Boolean).map(line).join('');
     return { id, title, html: `<section class="rule" id="${id}"><h2>${inline(title)}</h2><div class="rule-body">${body}</div></section>` };
-  });
+  }).filter(Boolean);
   [['circle', '社團參加'], ['general', '一般參加'], ['cosplay', 'Cosplay參加']].forEach(([k, label]) => {
     const parts = md(R[k] || '', k);
     /* 第一個 ## 之前的文字（例如提醒）放在分頁最上方，不放進框裡 */
