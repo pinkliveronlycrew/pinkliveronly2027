@@ -162,6 +162,8 @@
     const a = e.target.closest('figure a');
     if (a) { e.preventDefault(); lbOpen(a); }
   });
+  /* 首頁會場地圖也用同一個燈箱 */
+  document.querySelectorAll('.v-map').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); lbOpen(a); }));
   lb.querySelector('.lb-in').addEventListener('click', () => lbZoom(1));
   lb.querySelector('.lb-out').addEventListener('click', () => lbZoom(-1));
   lb.querySelector('.lb-close').addEventListener('click', lbClose);

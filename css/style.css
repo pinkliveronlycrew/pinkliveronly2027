@@ -334,3 +334,15 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 @media (max-height:500px){.sound span{display:none}.tools{top:8px;right:12px}}
 .m-br{display:none}
 @media (max-width:600px){.m-br{display:inline}}
+.notice.venue{margin-top:28px}
+.ctas+.notice.venue{margin-top:28px}
+.venue .v-name{font-weight:900;font-size:18px;border-top:2px solid var(--navy);padding-top:12px}
+.venue .v-addr{margin-top:2px}
+.venue .v-way{border-top:2px solid var(--navy);margin-top:12px;padding-top:12px}
+.venue .v-way b{display:block;font-weight:700}
+.venue .v-map{display:block;margin-top:16px;border:2px solid var(--navy);border-radius:4px;overflow:hidden}
+.venue .v-map img{display:block;width:100%;height:auto}
+.nw{white-space:nowrap}
+.venue .v-gmap{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border:2px solid var(--navy);border-radius:999px;font-size:14px;font-weight:700;background:var(--mist)}
+.venue .v-gmap svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.venue .v-gmap:hover{color:var(--rust)}
