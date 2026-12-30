@@ -332,3 +332,5 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @media (max-height:500px){.sound span{display:none}.tools{top:8px;right:12px}}
+.m-br{display:none}
+@media (max-width:600px){.m-br{display:inline}}
