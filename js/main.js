@@ -61,6 +61,7 @@
     let m;
     if ((m = t.match(/^!\[(.*?)\]\((.+?)\)$/))) return `<figure><a href="${esc(ver(m[2]))}" target="_blank" rel="noopener" title="點一下看大圖"><img src="${esc(ver(m[2]))}" alt="${esc(m[1])}" loading="lazy"></a></figure>`; /* 點圖開大圖 */
     if ((m = t.match(/^【(.+)】$/))) return `<h3>${inline(m[1])}</h3>`;
+    if ((m = t.match(/^(\d{4}\/\d{2}\/\d{2} ?[(（].[)）]) ?　\s*(.*)$/))) return `<p class="date"><span>${m[1]}</span><span>${m[2].split(/(?<=，)/).map((x) => `<span class="seg">${inline(x)}</span>`).join('')}</span></p>`; /* 時程：日期後面接全形空白，只在「，」後面換行 */
     if ((m = t.match(/^(\d{1,2}\.)\s*(.*)$/))) return `<p class="num"><span>${m[1]}</span><span>${inline(m[2])}</span></p>`;
     if ((m = t.match(/^>\s*(.*)$/))) return `<p class="callout">${inline(m[1])}</p>`;
     if ((m = t.match(/^-\s+(.*)$/))) return `<p class="indent">${inline(m[1])}</p>`;
