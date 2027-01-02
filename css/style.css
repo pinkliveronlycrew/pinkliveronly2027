@@ -352,3 +352,6 @@ img.deco[src$="star.svg"]:nth-of-type(3n){animation-duration:2.7s;animation-dela
 @media (max-width:600px){.rule-body .date{display:block}.rule-body .date>span{display:block}.rule-body .date>span:first-child{font-size:.88em;font-weight:700;opacity:.75;line-height:1.5}}
 .notice .tm{display:block}
 .notice .tm b{font-weight:inherit;font-size:.88em;margin-right:10px}
+.notice.ticket{margin-top:28px}
+.ticket .tbd{border-top:2px solid var(--navy);padding-top:14px;text-align:center;font-weight:700}
+.ticket .tbd span{opacity:.6}
